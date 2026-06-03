@@ -16,6 +16,32 @@
 <div class="card mb-4">
     <div class="card-body">
         <form method="GET" class="row g-3">
+            <div class="col-md-12 mb-3">
+                <label class="form-label"><i class="fas fa-filter me-2"></i>Filter Cepat</label>
+                <div class="btn-group flex-wrap" role="group">
+                    <a href="{{ route('attendance.index') }}" class="btn btn-sm {{ !request('date') && !request('status') ? 'btn-primary' : 'btn-outline-secondary' }}">
+                        <i class="fas fa-list me-1"></i>Semua
+                    </a>
+                    <a href="{{ route('attendance.index') }}?date={{ now()->format('Y-m-d') }}" class="btn btn-sm {{ request('date') == now()->format('Y-m-d') ? 'btn-primary' : 'btn-outline-secondary' }}">
+                        <i class="fas fa-calendar me-1"></i>Hari Ini
+                    </a>
+                    <a href="{{ route('attendance.index') }}?status=hadir" class="btn btn-sm {{ request('status') == 'hadir' ? 'btn-success' : 'btn-outline-secondary' }}">
+                        <i class="fas fa-check me-1"></i>Hadir
+                    </a>
+                    <a href="{{ route('attendance.index') }}?status=sakit" class="btn btn-sm {{ request('status') == 'sakit' ? 'btn-warning' : 'btn-outline-secondary' }}">
+                        <i class="fas fa-user-injured me-1"></i>Sakit
+                    </a>
+                    <a href="{{ route('attendance.index') }}?status=izin" class="btn btn-sm {{ request('status') == 'izin' ? 'btn-info' : 'btn-outline-secondary' }}">
+                        <i class="fas fa-file-signature me-1"></i>Izin
+                    </a>
+                    <a href="{{ route('attendance.index') }}?status=alpha" class="btn btn-sm {{ request('status') == 'alpha' ? 'btn-danger' : 'btn-outline-secondary' }}">
+                        <i class="fas fa-times me-1"></i>Alpha
+                    </a>
+                    <a href="{{ route('attendance.index') }}?status=dispen" class="btn btn-sm {{ request('status') == 'dispen' ? 'btn-primary' : 'btn-outline-secondary' }}">
+                        <i class="fas fa-check-circle me-1"></i>Dispensasi
+                    </a>
+                </div>
+            </div>
             <div class="col-md-3">
                 <label class="form-label"><i class="fas fa-calendar me-2"></i>Tanggal</label>
                 <input type="date" name="date" class="form-control" value="{{ request('date') }}">

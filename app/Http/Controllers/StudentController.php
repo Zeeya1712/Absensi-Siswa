@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Student;
+use App\Models\Attendance;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -92,9 +93,25 @@ class StudentController extends Controller
         return redirect()->route('students.index')->with('success', 'Siswa berhasil ditambahkan');
     }
 
-    public function show(Student $student)
+    public function show(Student $student, Request $request)
     {
-        return view('students.show', compact('student'));
+        $query = Attendance::where('student_id', $student->id);
+
+        $filter = $request->get('filter', 'all');
+        
+        switch ($filter) {
+            case 'bulan':
+                $query->whereMonth('date', now()->month)
+                     ->whereYear('date', now()->year);
+                break;
+            case 'minggu':
+                $query->whereBetween('date', [now()->startOfWeek(), now()->endOfWeek()]);
+                break;
+        }
+
+        $attendances = $query->orderByDesc('date')->paginate(10)->appends($request->query());
+
+        return view('students.show', compact('student', 'attendances'));
     }
 
     public function edit(Student $student)
@@ -124,6 +141,23 @@ class StudentController extends Controller
     {
         $student->delete();
         return redirect()->route('students.index')->with('success', 'Siswa berhasil dihapus');
+    }
+
+    public function updatePassword(Request $request, Student $student)
+    {
+        $validated = $request->validate([
+            'password' => ['required', 'confirmed', 'min:8'],
+        ]);
+
+        if (!$student->user) {
+            return back()->with('error', 'Siswa ini belum memiliki akun pengguna. Silakan buat akun terlebih dahulu.');
+        }
+
+        $student->user->update([
+            'password' => Hash::make($validated['password']),
+        ]);
+
+        return back()->with('success', 'Password siswa berhasil diubah');
     }
 
     public function search(Request $request)

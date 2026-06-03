@@ -25,7 +25,20 @@ class SiswaController extends Controller
 
         $attendances = $query->orderBy('date', 'desc')->paginate(30);
 
-        return view('siswa.attendance', compact('attendances'));
+        $statsQuery = Attendance::where('student_id', $user->student_id)
+            ->whereMonth('date', date('m'))
+            ->whereYear('date', date('Y'));
+        
+        $stats = [
+            'total' => (clone $statsQuery)->count(),
+            'hadir' => (clone $statsQuery)->where('status', 'hadir')->count(),
+            'sakit' => (clone $statsQuery)->where('status', 'sakit')->count(),
+            'izin' => (clone $statsQuery)->where('status', 'izin')->count(),
+            'alpha' => (clone $statsQuery)->where('status', 'alpha')->count(),
+            'dispen' => (clone $statsQuery)->where('status', 'dispen')->count(),
+        ];
+
+        return view('siswa.attendance', compact('attendances', 'stats'));
     }
 
     public function myDispensasi(Request $request)

@@ -232,6 +232,138 @@
             background: linear-gradient(135deg, var(--primary-color), #2d6cb5);
             border-color: var(--primary-color);
         }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .animate-fade-in-up { animation: fadeInUp 0.5s ease-out forwards; }
+        .animate-slide-in { animation: slideIn 0.5s ease-out forwards; }
+        
+        .card {
+            animation: fadeInUp 0.4s ease-out forwards;
+        }
+        
+        .stat-card {
+            animation: fadeInUp 0.5s ease-out forwards;
+        }
+        
+        .stat-card:nth-child(1) { animation-delay: 0.1s; }
+        .stat-card:nth-child(2) { animation-delay: 0.2s; }
+        .stat-card:nth-child(3) { animation-delay: 0.3s; }
+        .stat-card:nth-child(4) { animation-delay: 0.4s; }
+
+        .btn-group .btn {
+            transition: all 0.3s ease;
+        }
+
+        .btn-group .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .table tbody tr {
+            transition: all 0.2s ease;
+        }
+
+        .table tbody tr:hover {
+            background-color: #f8faff;
+            transform: translateX(3px);
+        }
+
+        .alert {
+            animation: slideIn 0.4s ease-out forwards;
+        }
+
+        .page-header {
+            animation: fadeInUp 0.4s ease-out forwards;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, var(--primary-color), #2d6cb5);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, #3a7bc8, #1e5a9a);
+        }
+
+        .dropdown-menu {
+            animation: fadeInUp 0.3s ease-out forwards;
+            border: none;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            border-radius: 10px;
+        }
+
+        .modal-content {
+            animation: fadeInUp 0.3s ease-out forwards;
+        }
+
+        .stat-card {
+            border-radius: 12px;
+            padding: 1.5rem;
+            color: white;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        }
+
+        .stat-bg-icon {
+            position: absolute;
+            right: -15px;
+            bottom: -15px;
+            font-size: 4rem;
+            opacity: 0.15;
+            color: white;
+        }
+
+        .stat-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .stat-card h2 {
+            color: white;
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin: 0.5rem 0;
+        }
+
+        .stat-card h5 {
+            color: rgba(255,255,255,0.9);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin: 0;
+        }
+
+        .stat-card small {
+            color: rgba(255,255,255,0.8);
+            font-size: 0.75rem;
+        }
     </style>
     @yield('styles')
 </head>
@@ -239,8 +371,9 @@
     @auth
     <nav class="navbar navbar-expand-lg navbar-dark">
         <div class="container">
-            <a class="navbar-brand" href="{{ route('dashboard') }}">
+            <a class="navbar-brand d-flex align-items-center" href="{{ Auth::user()->isAdmin() ? route('dashboard') : route('siswa.attendance') }}">
                 <img src="{{ asset('images/Presia.png') }}" alt="Logo" width="40" height="40" class="d-inline-block align-text-top me-2">
+                <span class="fw-bold">PRESIA</span>
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
                 <span class="navbar-toggler-icon"></span>

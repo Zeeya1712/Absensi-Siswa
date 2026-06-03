@@ -11,9 +11,9 @@
             <a href="{{ route('attendance.index') }}" class="btn btn-secondary">
                 <i class="fas fa-arrow-left me-2"></i>Kembali
             </a>
-            <a href="{{ route('attendance.create') }}" class="btn btn-warning">
-                <i class="fas fa-edit me-2"></i>Edit
-            </a>
+            <button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#changePasswordModal">
+                <i class="fas fa-key me-2"></i>Ganti Password
+            </button>
         </div>
     </div>
 </div>
@@ -128,6 +128,93 @@
         </div>
     </div>
 </div>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-history me-2 text-primary"></i>
+                    <h5 class="mb-0">Riwayat Absensi</h5>
+                </div>
+                <div class="btn-group">
+                    <a href="{{ route('students.show', $student->id) }}?filter=all" class="btn btn-sm btn-outline-secondary {{ request('filter', 'all') == 'all' ? 'active' : '' }}">Semua</a>
+                    <a href="{{ route('students.show', $student->id) }}?filter=bulan" class="btn btn-sm btn-outline-primary {{ request('filter') == 'bulan' ? 'active' : '' }}">Bulan Ini</a>
+                    <a href="{{ route('students.show', $student->id) }}?filter=minggu" class="btn btn-sm btn-outline-info {{ request('filter') == 'minggu' ? 'active' : '' }}">Minggu Ini</a>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th class="ps-4"><i class="fas fa-calendar me-2"></i>Tanggal</th>
+                                <th><i class="fas fa-sign-in-alt me-2"></i>Jam Masuk</th>
+                                <th><i class="fas fa-sign-out-alt me-2"></i>Jam Keluar</th>
+                                <th><i class="fas fa-info-circle me-2"></i>Status</th>
+                                <th><i class="fas fa-sticky-note me-2"></i>Catatan</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse($attendances as $attendance)
+                            <tr>
+                                <td class="ps-4">
+                                    <span class="badge bg-light text-dark">
+                                        <i class="fas fa-calendar me-1"></i>
+                                        {{ date('d/m/Y', strtotime($attendance->date)) }}
+                                    </span>
+                                </td>
+                                <td>{{ $attendance->time_in ? date('H:i', strtotime($attendance->time_in)) : '-' }}</td>
+                                <td>{{ $attendance->time_out ? date('H:i', strtotime($attendance->time_out)) : '-' }}</td>
+                                <td>
+                                    @switch($attendance->status)
+                                        @case('hadir')
+                                            <span class="badge bg-success"><i class="fas fa-check me-1"></i>Hadir</span>
+                                            @break
+                                        @case('sakit')
+                                            <span class="badge bg-warning text-dark"><i class="fas fa-user-injured me-1"></i>Sakit</span>
+                                            @break
+                                        @case('izin')
+                                            <span class="badge bg-info"><i class="fas fa-file-signature me-1"></i>Izin</span>
+                                            @break
+                                        @case('alpha')
+                                            <span class="badge bg-danger"><i class="fas fa-times me-1"></i>Alpha</span>
+                                            @break
+                                        @case('dispen')
+                                            <span class="badge bg-primary"><i class="fas fa-check-circle me-1"></i>Dispensasi</span>
+                                            @break
+                                    @endswitch
+                                </td>
+                                <td>
+                                    @if($attendance->note)
+                                    <span class="text-truncate d-inline-block" style="max-width: 150px;" title="{{ $attendance->note }}">
+                                        {{ $attendance->note }}
+                                    </span>
+                                    @else
+                                    <span class="text-muted">-</span>
+                                    @endif
+                                </td>
+                            </tr>
+                            @empty
+                            <tr>
+                                <td colspan="5" class="text-center py-4">
+                                    <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                                    <p class="text-muted mb-0">Belum ada riwayat absensi</p>
+                                </td>
+                            </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            @if($attendances->hasPages())
+            <div class="card-body border-top">
+                {{ $attendances->links() }}
+            </div>
+            @endif
+        </div>
+    </div>
+</div>
 @endsection
 
 @section('scripts')
@@ -156,4 +243,31 @@
     background-color: #e8fcf6;
 }
 </style>
+<div class="modal fade" id="changePasswordModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-content">
+            <form action="{{ route('students.password', $student->id) }}" method="POST">
+                @csrf
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-key me-2"></i>Ganti Password</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group mb-3">
+                        <label class="form-label">Password Baru</label>
+                        <input type="password" name="password" class="form-control" required minlength="8">
+                    </div>
+                    <div class="form-group mb-3">
+                        <label class="form-label">Konfirmasi Password</label>
+                        <input type="password" name="password_confirmation" class="form-control" required minlength="8">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-primary btn-sm">Simpan Password</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 @endsection
